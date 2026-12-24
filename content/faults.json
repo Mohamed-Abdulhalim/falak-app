@@ -1,0 +1,2339 @@
+{
+  "schema": 1,
+  "version": 1,
+  "faults": [
+    {
+      "id": "triggers",
+      "sky": "city",
+      "name": "Triggers",
+      "title": "The form was sent at 9. The email left at 10.",
+      "body": "New customers should get their welcome right away.",
+      "seen": "It only looks for answers once an hour, so people wait. Which star do you fix?",
+      "done": "The form calls the workflow itself now. Nobody looks, nobody waits.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 74,
+          "y": 210,
+          "name": "Check hourly"
+        },
+        {
+          "id": "b",
+          "x": 196,
+          "y": 330,
+          "name": "Get answers"
+        },
+        {
+          "id": "c",
+          "x": 318,
+          "y": 214,
+          "name": "Send welcome"
+        }
+      ],
+      "links": [
+        "ab",
+        "bc"
+      ],
+      "fix": "a",
+      "wrong": {
+        "b": "Getting the answers takes a second. The wait happens before that.",
+        "c": "The email leaves the moment it’s asked to. It was asked late."
+      },
+      "broken": {
+        "sick": "a",
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "abc",
+            "hold": {
+              "a": 3
+            }
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "db",
+          "bc"
+        ],
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "dbc"
+          },
+          {
+            "at": 1.5,
+            "path": "dbc"
+          },
+          {
+            "at": 2.8,
+            "path": "dbc"
+          }
+        ],
+        "star": {
+          "id": "d",
+          "x": 84,
+          "y": 390,
+          "name": "Form calls you"
+        }
+      },
+      "idea": "Be told, don’t keep asking",
+      "why": "A workflow can start in two ways: it checks on a schedule, or the other app calls it. Being called is faster and wastes no runs. Checking is for apps that can’t call.",
+      "tool": "Start with an n8n Form or Webhook trigger instead of a Schedule Trigger. The live address only works once you publish the workflow.",
+      "trap": "A call that comes while you’re down can be lost for good. For orders and payments, keep a slow daily check behind the fast trigger to catch strays.",
+      "skip": "When an hour’s delay hurts nobody, or the app has no webhook.",
+      "source": "From n8n’s docs: the production URL registers when you publish."
+    },
+    {
+      "id": "fields",
+      "sky": "city",
+      "name": "Fields and names",
+      "title": "Every welcome email starts with “Hi ,”",
+      "body": "The form asks for a first name, and people do fill it in.",
+      "seen": "The form says “first_name”. The email looks for “firstName” and finds nothing. Which star do you fix?",
+      "done": "One step turns it into your own names. Everything after reads those.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 72,
+          "y": 360,
+          "name": "Form sent"
+        },
+        {
+          "id": "b",
+          "x": 132,
+          "y": 214,
+          "name": "Prepare data"
+        },
+        {
+          "id": "c",
+          "x": 266,
+          "y": 160,
+          "name": "Save contact"
+        },
+        {
+          "id": "d",
+          "x": 312,
+          "y": 310,
+          "name": "Send email"
+        }
+      ],
+      "links": [
+        "ab",
+        "bc",
+        "bd"
+      ],
+      "fix": "b",
+      "wrong": {
+        "a": "The form is fine, and next month it could be a different form with different names.",
+        "c": "It saved exactly what it was given.",
+        "d": "That fixes this email. The invoice and the text message will look for the wrong name too."
+      },
+      "broken": {
+        "sick": "d",
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "abc"
+          },
+          {
+            "at": 0.9,
+            "path": "abd",
+            "bad": true
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "ab",
+          "bc",
+          "bd"
+        ],
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "abc"
+          },
+          {
+            "at": 0.9,
+            "path": "abd"
+          },
+          {
+            "at": 2.2,
+            "path": "abc"
+          },
+          {
+            "at": 2.9,
+            "path": "abd"
+          }
+        ]
+      },
+      "idea": "Rename once, at the door",
+      "why": "Every app names things its own way. If every step reads the raw data, one renamed field breaks them all. Turn it into your own names in one place.",
+      "tool": "Put an Edit Fields node right after the trigger. Set firstName, email and the rest there, and let later nodes read only those.",
+      "trap": "Types bite too. The text “100” and the number 100 look the same on screen, but as text “9” sorts after “10”. Convert numbers and dates in the same step.",
+      "skip": "In a two-step workflow you’ll delete next week.",
+      "source": "Common practice. Bigger systems call it a mapping layer."
+    },
+    {
+      "id": "pages",
+      "sky": "city",
+      "name": "Pages of data",
+      "title": "340 customers in the shop. 100 in the sheet.",
+      "body": "It runs every morning and never shows an error.",
+      "seen": "The run was green and 240 people are missing. Which star do you fix?",
+      "done": "Four trips, 340 customers. It keeps asking until there’s nothing left.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 72,
+          "y": 372,
+          "name": "Every morning"
+        },
+        {
+          "id": "b",
+          "x": 178,
+          "y": 196,
+          "name": "Get customers"
+        },
+        {
+          "id": "c",
+          "x": 318,
+          "y": 312,
+          "name": "Fill the sheet"
+        }
+      ],
+      "links": [
+        "ab",
+        "bc"
+      ],
+      "fix": "b",
+      "wrong": {
+        "a": "It ran on time. Running it more often copies the same first 100.",
+        "c": "The sheet wrote every row it was given. It was only given 100."
+      },
+      "broken": {
+        "sick": "c",
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "abc",
+            "hold": {
+              "b": 0.5
+            }
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "ab",
+          "bc",
+          "bd"
+        ],
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "ab"
+          },
+          {
+            "at": 1.4,
+            "path": "bc"
+          },
+          {
+            "at": 1.5,
+            "path": "bdbc"
+          },
+          {
+            "at": 3,
+            "path": "bdbc"
+          },
+          {
+            "at": 4.5,
+            "path": "bdbc"
+          }
+        ],
+        "star": {
+          "id": "d",
+          "x": 300,
+          "y": 150,
+          "name": "More pages?"
+        }
+      },
+      "idea": "A full page isn’t the whole list",
+      "why": "Most APIs hand over a list in pages. The first one looks complete and nothing fails. A suspiciously round number, like exactly 50, 100 or 250, is the clue.",
+      "tool": "In the HTTP Request node, add the Pagination option. Follow the next-page link if the API gives one, or raise the page number until a page comes back empty.",
+      "trap": "New rows can arrive while you’re still turning pages, so with page numbers you can skip one or read one twice. Use the API’s cursor or “next” link when it has one.",
+      "skip": "When you only need the newest few. Then ask for exactly that.",
+      "source": "Shopify’s REST docs: a page holds 50 by default and 250 at most."
+    },
+    {
+      "id": "else",
+      "sky": "city",
+      "name": "If and else",
+      "title": "A 1,000 order walked in and disappeared",
+      "body": "Over 1,000 gets a discount. Under 1,000 pays the normal price.",
+      "seen": "It was exactly 1,000, so it matched neither and dropped out without an error. Which star do you fix?",
+      "done": "1,000 counts as big now, and anything odd has somewhere to go.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 70,
+          "y": 290,
+          "name": "New order"
+        },
+        {
+          "id": "b",
+          "x": 188,
+          "y": 222,
+          "name": "How big?"
+        },
+        {
+          "id": "c",
+          "x": 318,
+          "y": 150,
+          "name": "Discount"
+        },
+        {
+          "id": "d",
+          "x": 318,
+          "y": 320,
+          "name": "Normal price"
+        }
+      ],
+      "links": [
+        "ab",
+        "bc",
+        "bd"
+      ],
+      "fix": "b",
+      "wrong": {
+        "a": "The order arrived complete. It disappeared after this.",
+        "c": "It never got here, so nothing here could save it.",
+        "d": "“Under 1,000” is what it was told, and 1,000 isn’t under 1,000."
+      },
+      "broken": {
+        "sick": "b",
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "abc"
+          },
+          {
+            "at": 1,
+            "path": "abd"
+          },
+          {
+            "at": 2,
+            "path": "ab",
+            "bad": true
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "ab",
+          "bc",
+          "bd",
+          "be"
+        ],
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "abc"
+          },
+          {
+            "at": 1,
+            "path": "abd"
+          },
+          {
+            "at": 2,
+            "path": "abc"
+          },
+          {
+            "at": 3,
+            "path": "abe",
+            "bad": true
+          }
+        ],
+        "star": {
+          "id": "e",
+          "x": 150,
+          "y": 392,
+          "name": "Anything else"
+        }
+      },
+      "idea": "Every road needs an else",
+      "why": "When rules split your data, something will match none of them: an exact limit, an empty field, a new country. Without a last road, it vanishes quietly.",
+      "tool": "Use an If node with “1,000 or more”. Everything else leaves through its false output. In a Switch node, set Fallback Output to Extra Output.",
+      "trap": "Empty isn’t zero, and it isn’t “no”. An order with no amount can slip through as a small one. Check that the value exists before you compare it.",
+      "skip": "When there are truly two sides, like paid or not paid. Even there, “unknown” happens.",
+      "source": "From n8n’s docs: a Switch node ignores items that match no rule, unless you set a fallback."
+    },
+    {
+      "id": "time",
+      "sky": "city",
+      "name": "Dates and time zones",
+      "title": "The 9 a.m. report lands in Cairo at 4 p.m.",
+      "body": "It’s set to 9:00 and it’s never late.",
+      "seen": "It ran at exactly 9, in New York. Which star do you fix?",
+      "done": "The workflow knows it lives in Cairo now. 9 means 9.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 76,
+          "y": 226,
+          "name": "Every day at 9"
+        },
+        {
+          "id": "b",
+          "x": 206,
+          "y": 334,
+          "name": "Build report"
+        },
+        {
+          "id": "c",
+          "x": 312,
+          "y": 196,
+          "name": "Send to team"
+        }
+      ],
+      "links": [
+        "ab",
+        "bc"
+      ],
+      "fix": "a",
+      "wrong": {
+        "b": "Building it takes 20 seconds, not 7 hours.",
+        "c": "It was delivered the second it was sent."
+      },
+      "broken": {
+        "sick": "a",
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "abc",
+            "hold": {
+              "a": 3.4
+            }
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "ab",
+          "bc"
+        ],
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "abc"
+          },
+          {
+            "at": 2.6,
+            "path": "abc"
+          }
+        ]
+      },
+      "idea": "9 a.m. where?",
+      "why": "A time without a place means nothing to a computer, so it uses the server’s zone, and that’s rarely yours. Store moments in UTC and turn them into local time only when a person reads them.",
+      "tool": "Open the workflow’s settings and pick its Timezone. On your own server, set GENERIC_TIMEZONE too, or n8n assumes New York.",
+      "trap": "Clocks change, and on different dates in different countries. On those nights an hour can happen twice or not at all. Don’t schedule anything important between midnight and 3.",
+      "skip": "When only the gap matters, like “every 10 minutes”.",
+      "source": "From n8n’s docs: the self-hosted default is America/New_York."
+    },
+    {
+      "id": "errors",
+      "sky": "city",
+      "name": "Reading an error",
+      "title": "It worked yesterday. Nobody touched it.",
+      "body": "Today every run turns red at the same step.",
+      "seen": "The message is “Ask the AI: 401”. Which star do you fix?",
+      "done": "New key, same workflow. The number told you where to look.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 66,
+          "y": 240,
+          "name": "New message"
+        },
+        {
+          "id": "b",
+          "x": 178,
+          "y": 336,
+          "name": "Ask the AI"
+        },
+        {
+          "id": "c",
+          "x": 320,
+          "y": 250,
+          "name": "Save answer"
+        },
+        {
+          "id": "d",
+          "x": 212,
+          "y": 164,
+          "name": "API key"
+        }
+      ],
+      "links": [
+        "ab",
+        "bc",
+        "db"
+      ],
+      "fix": "d",
+      "wrong": {
+        "a": "The message arrived fine. The red step comes after it.",
+        "b": "Right place, wrong cause. 401 means it doesn’t know who you are, so your question was never read.",
+        "c": "It had nothing to save. Look at the first red step, not the last."
+      },
+      "broken": {
+        "sick": "b",
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "ab",
+            "bad": true,
+            "stay": true
+          },
+          {
+            "at": 1.6,
+            "path": "ab",
+            "bad": true
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "ab",
+          "bc",
+          "db"
+        ],
+        "packets": [
+          {
+            "at": 0.1,
+            "path": "db"
+          },
+          {
+            "at": 0.5,
+            "path": "abc"
+          },
+          {
+            "at": 2.2,
+            "path": "abc"
+          }
+        ]
+      },
+      "idea": "The number says whose fault it is",
+      "why": "Errors that start with 4 are about your request: 400 badly formed, 401 no valid key, 403 not allowed, 404 wrong address, 429 too fast. Ones that start with 5 mean their side broke, so wait and retry.",
+      "tool": "Open the failed run under Executions and click the first red node. Read what went into it before you read the message.",
+      "trap": "Some APIs answer 200 and write the error inside the reply. The run stays green and nothing works. Check the content too, not only the number.",
+      "skip": "Never skip the reading. Skip the guessing.",
+      "source": "The HTTP standard, RFC 9110. 429 comes from RFC 6585."
+    },
+    {
+      "id": "webhooks",
+      "sky": "town",
+      "name": "Webhooks",
+      "title": "It worked in the test. Live, nothing arrives.",
+      "body": "You tested the shop’s orders all evening. Then you went home.",
+      "seen": "The shop still calls the test address, which only listens while you’re testing. Which star do you fix?",
+      "done": "The shop calls the live address now, and that one never sleeps.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 74,
+          "y": 280,
+          "name": "The shop"
+        },
+        {
+          "id": "b",
+          "x": 192,
+          "y": 176,
+          "name": "Test address"
+        },
+        {
+          "id": "c",
+          "x": 196,
+          "y": 360,
+          "name": "Live address"
+        },
+        {
+          "id": "d",
+          "x": 320,
+          "y": 270,
+          "name": "Save order"
+        }
+      ],
+      "links": [
+        "ab",
+        "cd"
+      ],
+      "fix": "a",
+      "wrong": {
+        "b": "You can’t keep this one open. It only listens while you’re testing.",
+        "c": "It’s ready and waiting. Nobody calls it.",
+        "d": "It would save them happily, if any came."
+      },
+      "broken": {
+        "sick": "b",
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "ab",
+            "bad": true
+          },
+          {
+            "at": 1.3,
+            "path": "ab",
+            "bad": true
+          },
+          {
+            "at": 2.4,
+            "path": "ab",
+            "bad": true
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "ac",
+          "cd"
+        ],
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "acd"
+          },
+          {
+            "at": 1.4,
+            "path": "acd"
+          },
+          {
+            "at": 2.6,
+            "path": "acd"
+          }
+        ]
+      },
+      "idea": "Test doors don’t stay open",
+      "why": "A webhook is an address other apps call. The test one opens for a moment so you can see the data. The production one is always on, once the workflow is published.",
+      "tool": "Publish the workflow, copy the Production URL from the Webhook node and paste it in the other app. Live runs show under Executions, not in the editor.",
+      "trap": "Anyone who learns the address can send you fake orders. Turn on the node’s authentication, or check the signature the sender adds.",
+      "skip": "Keep the test address for building. It shows you the data as it lands.",
+      "source": "From n8n’s docs on test and production URLs."
+    },
+    {
+      "id": "row",
+      "sky": "town",
+      "name": "One bad row",
+      "title": "One bad address, and 497 people got nothing",
+      "body": "500 contacts went in. The third one has no email.",
+      "seen": "It stopped at number three and everyone behind it waited. Which star do you fix?",
+      "done": "499 sent. The bad one is waiting for you, with the reason next to it.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 72,
+          "y": 204,
+          "name": "New contacts"
+        },
+        {
+          "id": "b",
+          "x": 206,
+          "y": 300,
+          "name": "Send email"
+        },
+        {
+          "id": "c",
+          "x": 318,
+          "y": 174,
+          "name": "Mark as sent"
+        }
+      ],
+      "links": [
+        "ab",
+        "bc"
+      ],
+      "fix": "b",
+      "wrong": {
+        "a": "Filtering empty addresses helps this time. Next time it’s a typo or a full inbox, and you’re stuck again.",
+        "c": "Nothing reached this star after number two. The trouble is earlier."
+      },
+      "broken": {
+        "sick": "b",
+        "packets": [
+          {
+            "at": 0.1,
+            "path": "abc"
+          },
+          {
+            "at": 0.8,
+            "path": "abc"
+          },
+          {
+            "at": 1.5,
+            "path": "ab",
+            "bad": true,
+            "stay": true
+          },
+          {
+            "at": 2.2,
+            "path": "ab",
+            "stop": 0.72
+          },
+          {
+            "at": 2.9,
+            "path": "ab",
+            "stop": 0.5
+          },
+          {
+            "at": 3.6,
+            "path": "ab",
+            "stop": 0.28
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "ab",
+          "bc",
+          "bd"
+        ],
+        "packets": [
+          {
+            "at": 0.1,
+            "path": "abc"
+          },
+          {
+            "at": 0.8,
+            "path": "abc"
+          },
+          {
+            "at": 1.5,
+            "path": "abd",
+            "bad": true
+          },
+          {
+            "at": 2.2,
+            "path": "abc"
+          },
+          {
+            "at": 2.9,
+            "path": "abc"
+          },
+          {
+            "at": 3.6,
+            "path": "abc"
+          }
+        ],
+        "star": {
+          "id": "d",
+          "x": 104,
+          "y": 392,
+          "name": "Set aside"
+        }
+      },
+      "idea": "Let one fail without the rest",
+      "why": "A list is many small jobs, not one big one. Each item should pass or fail alone, and the failed ones should land where a person will look.",
+      "tool": "On the email node, open Settings and set On Error to “Continue (using error output)”. Send that second output to a sheet with the contact and the error.",
+      "trap": "If the first 50 all fail, it isn’t 50 bad rows. The service is down or your key expired. Count failures and stop the run past a limit.",
+      "skip": "When the items only make sense together, like both sides of a money transfer. There, all or nothing is right.",
+      "source": "Common practice. Message queues call the set-aside place a dead letter queue."
+    },
+    {
+      "id": "join",
+      "sky": "town",
+      "name": "Matching two lists",
+      "title": "Two lists joined. 60 customers vanished.",
+      "body": "One list has all your customers. The other has their payments.",
+      "seen": "It kept only people found in both lists, so everyone who hasn’t paid is gone. Which star do you fix?",
+      "done": "All the customers stay. The ones with no payment are the ones you wanted.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 72,
+          "y": 190,
+          "name": "Customers"
+        },
+        {
+          "id": "b",
+          "x": 72,
+          "y": 340,
+          "name": "Payments"
+        },
+        {
+          "id": "c",
+          "x": 206,
+          "y": 262,
+          "name": "Join them"
+        },
+        {
+          "id": "d",
+          "x": 322,
+          "y": 350,
+          "name": "Send reminder"
+        }
+      ],
+      "links": [
+        "ac",
+        "bc",
+        "cd"
+      ],
+      "fix": "c",
+      "wrong": {
+        "a": "All 300 customers came out of here.",
+        "b": "People who haven’t paid can’t be in this list. That’s the point.",
+        "d": "It reminds everyone it’s given. The missing people never reached it."
+      },
+      "broken": {
+        "sick": "c",
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "acd"
+          },
+          {
+            "at": 0.3,
+            "path": "bc"
+          },
+          {
+            "at": 1.2,
+            "path": "ac",
+            "bad": true
+          },
+          {
+            "at": 2.2,
+            "path": "ac",
+            "bad": true
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "ac",
+          "bc",
+          "cd"
+        ],
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "acd"
+          },
+          {
+            "at": 0.3,
+            "path": "bc"
+          },
+          {
+            "at": 1.2,
+            "path": "acd"
+          },
+          {
+            "at": 2.2,
+            "path": "acd"
+          }
+        ]
+      },
+      "idea": "Decide who survives the join",
+      "why": "Joining lists always asks a hidden question: what happens to someone who’s only in one of them? If you don’t answer it, the tool does.",
+      "tool": "In the Merge node choose Combine, then Matching Fields, and set Output Type to Enrich Input 1. Every customer stays, paid or not.",
+      "trap": "A customer with three payments can come out three times and get three reminders. Add the payments up first, so each customer appears once.",
+      "skip": "When you truly want only the people in both lists.",
+      "source": "n8n’s docs compare Enrich Input 1 to a left join, its name in databases."
+    },
+    {
+      "id": "limits",
+      "sky": "town",
+      "name": "Rate limits",
+      "title": "The first 60 worked. Then every call was refused.",
+      "body": "500 contacts and one API that allows 60 calls a minute.",
+      "seen": "They all left at once, and the API shut the door with a 429. Which star do you fix?",
+      "done": "One a second. Slower, and all 500 get through.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 74,
+          "y": 346,
+          "name": "500 contacts"
+        },
+        {
+          "id": "b",
+          "x": 204,
+          "y": 190,
+          "name": "Call the API"
+        },
+        {
+          "id": "c",
+          "x": 318,
+          "y": 320,
+          "name": "Save result"
+        }
+      ],
+      "links": [
+        "ab",
+        "bc"
+      ],
+      "fix": "b",
+      "wrong": {
+        "a": "Sending fewer today only moves the problem to tomorrow.",
+        "c": "It saved everything it was given."
+      },
+      "broken": {
+        "sick": "b",
+        "packets": [
+          {
+            "at": 0.1,
+            "path": "abc"
+          },
+          {
+            "at": 0.3,
+            "path": "abc"
+          },
+          {
+            "at": 0.5,
+            "path": "ab",
+            "bad": true
+          },
+          {
+            "at": 0.7,
+            "path": "ab",
+            "bad": true
+          },
+          {
+            "at": 0.9,
+            "path": "ab",
+            "bad": true
+          },
+          {
+            "at": 1.1,
+            "path": "ab",
+            "bad": true
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "ad",
+          "db",
+          "bc"
+        ],
+        "packets": [
+          {
+            "at": 0.1,
+            "path": "adbc"
+          },
+          {
+            "at": 1.2,
+            "path": "adbc"
+          },
+          {
+            "at": 2.3,
+            "path": "adbc"
+          },
+          {
+            "at": 3.4,
+            "path": "adbc"
+          }
+        ],
+        "star": {
+          "id": "d",
+          "x": 88,
+          "y": 196,
+          "name": "Slow down"
+        }
+      },
+      "idea": "Go at the speed they allow",
+      "why": "Every shared service limits how fast you can call it. 429 isn’t a failure, it’s a “slow down”. Spreading the calls out costs minutes and saves the run.",
+      "tool": "In the HTTP Request node, add the Batching option: 1 item per batch, 1000 ms between batches. With other nodes, use Loop Over Items and a Wait.",
+      "trap": "The limit usually belongs to the key, not the workflow. Two workflows on one key share the 60. And if the reply says how long to wait, believe it over your own number.",
+      "skip": "When your list can never get close to the limit.",
+      "source": "n8n’s docs on rate limits. 429 means too many requests in RFC 6585."
+    },
+    {
+      "id": "retries",
+      "sky": "town",
+      "name": "Retries",
+      "title": "Their server slept 40 seconds. You lost 12 orders.",
+      "body": "It was back before anyone noticed.",
+      "seen": "Your workflow tried once, got a 503 and gave up. Which star do you fix?",
+      "done": "It waits, tries again, and the order gets through.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 72,
+          "y": 330,
+          "name": "New order"
+        },
+        {
+          "id": "b",
+          "x": 194,
+          "y": 212,
+          "name": "Send to stock"
+        },
+        {
+          "id": "c",
+          "x": 318,
+          "y": 330,
+          "name": "Confirm"
+        }
+      ],
+      "links": [
+        "ab",
+        "bc"
+      ],
+      "fix": "b",
+      "wrong": {
+        "a": "All 12 orders arrived. Your side was fine.",
+        "c": "There was nothing to confirm yet."
+      },
+      "broken": {
+        "sick": "b",
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "ab",
+            "bad": true
+          },
+          {
+            "at": 1.2,
+            "path": "ab",
+            "bad": true
+          },
+          {
+            "at": 2.2,
+            "path": "ab",
+            "bad": true
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "ab",
+          "bc",
+          "bd"
+        ],
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "abdbdbc",
+            "hold": {
+              "d": 0.9
+            }
+          }
+        ],
+        "star": {
+          "id": "d",
+          "x": 300,
+          "y": 150,
+          "name": "Wait a bit"
+        }
+      },
+      "idea": "Try again, slower each time",
+      "why": "Most failures are short. Waiting 1 minute, then 5, then 30 gets most of them through. Retry timeouts, 429 and anything that starts with 5. Other 4s will get the same no.",
+      "tool": "Retry On Fail makes at most five tries, up to 5 seconds apart, so it only covers blips. For longer, send the error output to a Wait node and loop back, counting tries.",
+      "trap": "A timeout doesn’t mean it failed. The order may be in, and only the reply got lost. Retry without sending an ID and you can create it twice.",
+      "skip": "When a late answer is useless, like in a live chat.",
+      "source": "n8n’s docs give the limits of Retry On Fail."
+    },
+    {
+      "id": "secrets",
+      "sky": "town",
+      "name": "Keeping secrets",
+      "title": "You shared the workflow. You shared the key too.",
+      "body": "You exported it so a friend could learn from it.",
+      "seen": "The API key was typed inside a step, so it left with the file. Which star do you fix?",
+      "done": "The step points to the key now. The file only carries its name.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 70,
+          "y": 216,
+          "name": "Every hour"
+        },
+        {
+          "id": "b",
+          "x": 196,
+          "y": 300,
+          "name": "Call the API"
+        },
+        {
+          "id": "c",
+          "x": 318,
+          "y": 206,
+          "name": "Save result"
+        },
+        {
+          "id": "d",
+          "x": 116,
+          "y": 396,
+          "name": "Shared file"
+        }
+      ],
+      "links": [
+        "ab",
+        "bc",
+        "bd"
+      ],
+      "fix": "b",
+      "wrong": {
+        "a": "The schedule gives nothing away.",
+        "c": "The results stayed home. The key didn’t.",
+        "d": "Deleting the file doesn’t take the key back. People may already have it."
+      },
+      "broken": {
+        "sick": "d",
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "abc"
+          },
+          {
+            "at": 1.4,
+            "path": "bd",
+            "bad": true
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "ab",
+          "bc",
+          "bd",
+          "eb"
+        ],
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "eb"
+          },
+          {
+            "at": 0.6,
+            "path": "abc"
+          },
+          {
+            "at": 2.2,
+            "path": "bd"
+          }
+        ],
+        "star": {
+          "id": "e",
+          "x": 302,
+          "y": 374,
+          "name": "Credential"
+        }
+      },
+      "idea": "Keys don’t live in the workflow",
+      "why": "A workflow gets copied, exported, pasted in chats and shown in screenshots. Anything typed into it goes along. Keep keys in one locked place and let steps point at them.",
+      "tool": "In the HTTP Request node, pick a credential under Authentication instead of typing the header. An exported workflow then carries only the credential’s name and ID.",
+      "trap": "A leaked key stays leaked after you delete it. Make a new one and switch the old one off first, then tidy up. And give each workflow its own key, so one leak doesn’t stop everything.",
+      "skip": "Never, for a real key.",
+      "source": "n8n’s docs warn that steps imported from cURL can hold keys in their headers."
+    },
+    {
+      "id": "twice",
+      "sky": "village",
+      "name": "Expect it twice",
+      "title": "One order came in. Two invoices went out.",
+      "body": "The AI step takes 30 seconds. The shop waits 5 for a reply.",
+      "seen": "The shop heard nothing, so it sent the order again. Which star do you fix?",
+      "done": "The second copy stops at the door. One order, one invoice.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 72,
+          "y": 372,
+          "name": "Order arrives"
+        },
+        {
+          "id": "b",
+          "x": 190,
+          "y": 158,
+          "name": "AI reads it"
+        },
+        {
+          "id": "c",
+          "x": 320,
+          "y": 240,
+          "name": "Make invoice"
+        },
+        {
+          "id": "d",
+          "x": 266,
+          "y": 372,
+          "name": "Reply “got it”"
+        }
+      ],
+      "links": [
+        "ab",
+        "bc",
+        "cd"
+      ],
+      "fix": "a",
+      "wrong": {
+        "b": "A faster step makes this rarer, not impossible. Replies get lost on the way too.",
+        "c": "Close. A check here stops the second invoice, but the AI already ran twice and you paid for both.",
+        "d": "Replying first is right, and you should do it too. But a copy can still come for other reasons."
+      },
+      "broken": {
+        "sick": "c",
+        "packets": [
+          {
+            "at": 0.1,
+            "path": "abcd",
+            "hold": {
+              "b": 2.6
+            }
+          },
+          {
+            "at": 2.4,
+            "path": "abcd",
+            "hold": {
+              "b": 1.6
+            },
+            "bad": true
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "ae",
+          "eb",
+          "bc",
+          "cd"
+        ],
+        "packets": [
+          {
+            "at": 0.1,
+            "path": "aebcd",
+            "hold": {
+              "b": 1.6
+            }
+          },
+          {
+            "at": 2.4,
+            "path": "ae",
+            "bad": true
+          }
+        ],
+        "star": {
+          "id": "e",
+          "x": 84,
+          "y": 242,
+          "name": "Seen before?"
+        }
+      },
+      "idea": "Expect everything twice",
+      "why": "The sender can’t tell “it never arrived” from “the reply got lost”, so it sends again to be safe. Every order has an ID. Keep the IDs you’ve seen, and the second copy has nothing to do.",
+      "tool": "Right after the Webhook, add a Remove Duplicates node set to items processed in previous executions, using the order’s ID. Set the Webhook to respond immediately.",
+      "trap": "You mark an order as seen, then the workflow crashes. The retry gets ignored and nobody is invoiced. Save “started” and “finished” separately, and let unfinished ones run again.",
+      "skip": "When doing it twice changes nothing, like setting a status to “paid”.",
+      "source": "Shopify’s docs give a five-second limit and an ID for spotting copies. Stripe’s say it retries for up to three days."
+    },
+    {
+      "id": "queues",
+      "sky": "village",
+      "name": "Queues",
+      "title": "A sale began. 900 orders hit in one minute.",
+      "body": "On a normal day you get ten an hour.",
+      "seen": "Every order started its own run, the server choked, and some never finished. Which star do you fix?",
+      "done": "They wait in line. It’s slower, and all 900 get done.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 72,
+          "y": 250,
+          "name": "Orders land"
+        },
+        {
+          "id": "b",
+          "x": 204,
+          "y": 350,
+          "name": "Full process"
+        },
+        {
+          "id": "c",
+          "x": 318,
+          "y": 226,
+          "name": "Invoice"
+        }
+      ],
+      "links": [
+        "ab",
+        "bc"
+      ],
+      "fix": "a",
+      "wrong": {
+        "b": "Making it faster helps until the next, bigger sale.",
+        "c": "It made an invoice for every order that reached it."
+      },
+      "broken": {
+        "sick": "b",
+        "packets": [
+          {
+            "at": 0.1,
+            "path": "abc"
+          },
+          {
+            "at": 0.25,
+            "path": "ab",
+            "bad": true
+          },
+          {
+            "at": 0.4,
+            "path": "ab",
+            "bad": true
+          },
+          {
+            "at": 0.55,
+            "path": "ab",
+            "bad": true
+          },
+          {
+            "at": 0.7,
+            "path": "ab",
+            "bad": true
+          },
+          {
+            "at": 0.85,
+            "path": "ab",
+            "bad": true
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "ad",
+          "db",
+          "bc"
+        ],
+        "packets": [
+          {
+            "at": 0.1,
+            "path": "adbc"
+          },
+          {
+            "at": 0.3,
+            "path": "adbc",
+            "hold": {
+              "d": 1
+            }
+          },
+          {
+            "at": 0.5,
+            "path": "adbc",
+            "hold": {
+              "d": 2
+            }
+          },
+          {
+            "at": 0.7,
+            "path": "adbc",
+            "hold": {
+              "d": 3
+            }
+          }
+        ],
+        "star": {
+          "id": "d",
+          "x": 188,
+          "y": 176,
+          "name": "Waiting line"
+        }
+      },
+      "idea": "Take it in fast, work through it slowly",
+      "why": "Receiving and working are two jobs. Receiving should take a moment and never fail. Working can go at a steady pace behind it.",
+      "tool": "Let the webhook only save the order in a table and answer. A second workflow on a schedule takes 20 waiting ones at a time. On your own server you can cap runs too.",
+      "trap": "A line that grows faster than it empties never catches up. Watch how old the oldest item is, not just how many there are, and get an alert when it’s too old.",
+      "skip": "When ten at once is your worst day.",
+      "source": "n8n’s docs: no limit on simultaneous runs unless you set N8N_CONCURRENCY_PRODUCTION_LIMIT"
+    },
+    {
+      "id": "half",
+      "sky": "village",
+      "name": "Half-finished runs",
+      "title": "Email failed. You ran it again. Two invoices.",
+      "body": "Step 3 of 4 broke, so you pressed run from the top.",
+      "seen": "It started over and made a second invoice before it reached the email. Which star do you fix?",
+      "done": "It sees the invoice exists and carries on from there.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 70,
+          "y": 232,
+          "name": "Order"
+        },
+        {
+          "id": "b",
+          "x": 178,
+          "y": 160,
+          "name": "Make invoice"
+        },
+        {
+          "id": "c",
+          "x": 316,
+          "y": 232,
+          "name": "Send email"
+        },
+        {
+          "id": "d",
+          "x": 282,
+          "y": 376,
+          "name": "Update stock"
+        }
+      ],
+      "links": [
+        "ab",
+        "bc",
+        "cd"
+      ],
+      "fix": "b",
+      "wrong": {
+        "a": "The order was right both times.",
+        "c": "It does need fixing, but the second invoice already exists.",
+        "d": "It never ran the first time, and ran fine the second."
+      },
+      "broken": {
+        "sick": "b",
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "abc",
+            "bad": true
+          },
+          {
+            "at": 3,
+            "path": "abcd",
+            "bad": true
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "ae",
+          "eb",
+          "ec",
+          "bc",
+          "cd"
+        ],
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "aebc",
+            "bad": true
+          },
+          {
+            "at": 3,
+            "path": "aecd"
+          }
+        ],
+        "star": {
+          "id": "e",
+          "x": 108,
+          "y": 360,
+          "name": "Already made?"
+        }
+      },
+      "idea": "Make every step safe to repeat",
+      "why": "Runs will stop in the middle. Plan for it: each step first checks whether its work is already done. Then running again is boring, and boring is what you want.",
+      "tool": "Under Executions, use Retry execution. n8n keeps the finished steps and carries on from the one that failed. Save the invoice’s ID on the order too, and look for it before making one.",
+      "trap": "Choose which retry you want. The original workflow repeats the bug you just fixed. The currently saved one runs your new steps on the old data.",
+      "skip": "For steps that only read.",
+      "source": "From n8n’s docs on retrying failed runs."
+    },
+    {
+      "id": "ai",
+      "sky": "village",
+      "name": "AI that answers wrong",
+      "title": "The AI wrote “around 1,500, I think”",
+      "body": "It reads invoices and passes the total to your accounts.",
+      "seen": "The next step wanted a number, got a sentence, and saved 0. Which star do you fix?",
+      "done": "It fills in a fixed form now. If the total doesn’t add up, a person looks.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 72,
+          "y": 340,
+          "name": "Invoice"
+        },
+        {
+          "id": "b",
+          "x": 182,
+          "y": 196,
+          "name": "AI reads it"
+        },
+        {
+          "id": "c",
+          "x": 318,
+          "y": 330,
+          "name": "Accounts"
+        }
+      ],
+      "links": [
+        "ab",
+        "bc"
+      ],
+      "fix": "b",
+      "wrong": {
+        "a": "A cleaner scan helps a little. Some days it’ll still answer in its own words.",
+        "c": "Accounts should be strict. It’s the only one here that is."
+      },
+      "broken": {
+        "sick": "c",
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "abc",
+            "hold": {
+              "b": 1
+            },
+            "bad": true
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "ab",
+          "bd",
+          "dc"
+        ],
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "abdc",
+            "hold": {
+              "b": 1
+            }
+          },
+          {
+            "at": 2.8,
+            "path": "abdc",
+            "hold": {
+              "b": 1
+            }
+          }
+        ],
+        "star": {
+          "id": "d",
+          "x": 314,
+          "y": 168,
+          "name": "Check it"
+        }
+      },
+      "idea": "Check it like a stranger’s form",
+      "why": "A model gives you likely words, not guaranteed data. Ask for exact fields, then test them with plain rules. Is it a number? Do the lines add up? Is the date real?",
+      "tool": "Turn on Require Specific Output Format and attach a Structured Output Parser. Then use an If node to compare the total with the sum of the lines.",
+      "trap": "The right shape can still hold a wrong fact. The parser accepts 15,000 as happily as 1,500. And asking the same AI to check itself is a weak check.",
+      "skip": "When a person reads the answer anyway, like a draft.",
+      "source": "From n8n’s docs on output parsers. The rule checks are common practice."
+    },
+    {
+      "id": "person",
+      "sky": "village",
+      "name": "Asking a person",
+      "title": "By lunch, the AI had refunded 40 people",
+      "body": "It answers complaints, and it’s allowed to send refunds.",
+      "seen": "It took “I want my money back” as an instruction. Which star do you fix?",
+      "done": "It prepares the refund. You tap yes or no.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 68,
+          "y": 274,
+          "name": "Complaint"
+        },
+        {
+          "id": "b",
+          "x": 178,
+          "y": 196,
+          "name": "AI decides"
+        },
+        {
+          "id": "c",
+          "x": 320,
+          "y": 160,
+          "name": "Send refund"
+        },
+        {
+          "id": "d",
+          "x": 216,
+          "y": 372,
+          "name": "Reply"
+        }
+      ],
+      "links": [
+        "ab",
+        "bc",
+        "bd"
+      ],
+      "fix": "c",
+      "wrong": {
+        "a": "People will always ask for their money. That’s allowed.",
+        "b": "A better prompt lowers the odds. It can’t promise zero, and this is money.",
+        "d": "A clumsy reply is embarrassing. A refund is gone."
+      },
+      "broken": {
+        "sick": "c",
+        "packets": [
+          {
+            "at": 0.1,
+            "path": "abc",
+            "bad": true
+          },
+          {
+            "at": 0.9,
+            "path": "abc",
+            "bad": true
+          },
+          {
+            "at": 1.7,
+            "path": "abc",
+            "bad": true
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "ab",
+          "bd",
+          "be",
+          "ec"
+        ],
+        "packets": [
+          {
+            "at": 0.1,
+            "path": "abd"
+          },
+          {
+            "at": 0.7,
+            "path": "abec",
+            "hold": {
+              "e": 1.4
+            }
+          },
+          {
+            "at": 2.4,
+            "path": "abe",
+            "bad": true
+          }
+        ],
+        "star": {
+          "id": "e",
+          "x": 318,
+          "y": 290,
+          "name": "You approve"
+        }
+      },
+      "idea": "Stop before the step you can’t undo",
+      "why": "Let automation do the reading, sorting and preparing. Put a person right before money, deletion, or anything a customer sees that can’t be taken back.",
+      "tool": "Use Send and Wait for Response in Telegram, Slack or Gmail, with an approval. An AI Agent’s tools can also ask for approval before they run.",
+      "trap": "Decide what silence means. Set Limit Wait Time and treat no answer as no. And don’t ask about everything, because people who approve 50 a day stop reading.",
+      "skip": "When a mistake takes one click to undo.",
+      "source": "From n8n’s docs on human approval."
+    },
+    {
+      "id": "totals",
+      "sky": "village",
+      "name": "Checking the totals",
+      "title": "The shop says 212 orders. Your sheet has 209.",
+      "body": "No errors all week. Everything looks fine.",
+      "seen": "Three never arrived, and nothing here knows they exist. Which star do you fix?",
+      "done": "Every night it counts both sides and brings back what’s missing.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 72,
+          "y": 216,
+          "name": "Order arrives"
+        },
+        {
+          "id": "b",
+          "x": 196,
+          "y": 316,
+          "name": "Process it"
+        },
+        {
+          "id": "c",
+          "x": 318,
+          "y": 200,
+          "name": "Your sheet"
+        }
+      ],
+      "links": [
+        "ab",
+        "bc"
+      ],
+      "fix": "c",
+      "wrong": {
+        "a": "It can’t report an order it never got.",
+        "b": "It handled all 209 it was given."
+      },
+      "broken": {
+        "sick": "c",
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "abc"
+          },
+          {
+            "at": 1,
+            "path": "abc"
+          },
+          {
+            "at": 1.8,
+            "path": "abc"
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "ab",
+          "bc",
+          "cd"
+        ],
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "abc"
+          },
+          {
+            "at": 1,
+            "path": "abc"
+          },
+          {
+            "at": 2.2,
+            "path": "cdc"
+          }
+        ],
+        "star": {
+          "id": "d",
+          "x": 300,
+          "y": 364,
+          "name": "Nightly count"
+        }
+      },
+      "idea": "Compare both ends every night",
+      "why": "Each step can be right and the whole still wrong. Count both sides, list what’s missing, and feed only those back in.",
+      "tool": "Add a second workflow on a schedule. Read yesterday’s orders from the shop, read your sheet, and use Compare Datasets. “In A only” is the list of missing ones.",
+      "trap": "Give late data time to land. Compare yesterday, not the last five minutes, or you’ll chase orders still on their way. And match the amounts, not only the count.",
+      "skip": "When losing one now and then costs nothing, like page views.",
+      "source": "Shopify’s docs suggest a reconciliation job when you can’t afford to miss a webhook."
+    },
+    {
+      "id": "silent",
+      "sky": "desert",
+      "name": "Silent failure",
+      "title": "Three weeks without a single error",
+      "body": "It’s the nightly backup. Run it and watch closely.",
+      "seen": "Nothing moved. It was switched off three weeks ago, and a workflow that never runs can’t fail. Which star do you fix?",
+      "done": "Each good night sends one signal out. Miss one, and the watcher tells you.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 68,
+          "y": 214,
+          "name": "Every night"
+        },
+        {
+          "id": "b",
+          "x": 194,
+          "y": 312,
+          "name": "Copy orders"
+        },
+        {
+          "id": "c",
+          "x": 312,
+          "y": 206,
+          "name": "Save backup"
+        },
+        {
+          "id": "d",
+          "x": 104,
+          "y": 396,
+          "name": "Error alert"
+        }
+      ],
+      "links": [
+        "ab",
+        "bc",
+        "bd"
+      ],
+      "fix": "c",
+      "wrong": {
+        "a": "Turning it back on saves tonight. You still won’t know the next time it stops.",
+        "b": "Nothing is wrong with the copy. It was never asked to run.",
+        "d": "It only speaks when a run fails, and there was no run."
+      },
+      "broken": {
+        "sick": "a",
+        "packets": []
+      },
+      "fixed": {
+        "links": [
+          "ab",
+          "bc",
+          "bd",
+          "ce"
+        ],
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "abce"
+          },
+          {
+            "at": 3.4,
+            "path": "abce"
+          }
+        ],
+        "star": {
+          "id": "e",
+          "x": 296,
+          "y": 388,
+          "name": "Watcher"
+        }
+      },
+      "idea": "Silence should be loud",
+      "why": "Error alerts only cover runs that started. So turn it around: the last step reports “done”, and something outside complains when that report is late.",
+      "tool": "Add an HTTP Request as the last node, pointing at a heartbeat service such as Healthchecks. Give it the schedule and a little spare time.",
+      "trap": "A backup of zero orders also reports “done”. Send the signal only after checking the result: enough rows, a sensible size, today’s date.",
+      "skip": "When someone would notice within the hour anyway.",
+      "source": "Known as heartbeat monitoring, or a dead man’s switch."
+    },
+    {
+      "id": "race",
+      "sky": "desert",
+      "name": "Two runs at once",
+      "title": "One ticket left. Two people bought it.",
+      "body": "They clicked in the same second.",
+      "seen": "Both asked before either had bought, and both heard yes. Which star do you fix?",
+      "done": "Checking and taking are one move now. Only one of them can win.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 76,
+          "y": 176,
+          "name": "Buyer one"
+        },
+        {
+          "id": "b",
+          "x": 76,
+          "y": 356,
+          "name": "Buyer two"
+        },
+        {
+          "id": "c",
+          "x": 204,
+          "y": 266,
+          "name": "Any left?"
+        },
+        {
+          "id": "d",
+          "x": 320,
+          "y": 196,
+          "name": "Sell it"
+        }
+      ],
+      "links": [
+        "ac",
+        "bc",
+        "cd"
+      ],
+      "fix": "c",
+      "wrong": {
+        "a": "Buyer one did nothing wrong. Two people will always click together one day.",
+        "b": "Buyer two did nothing wrong. Two people will always click together one day.",
+        "d": "It sells when it’s told yes. The yes came too easily."
+      },
+      "broken": {
+        "sick": "d",
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "acd",
+            "hold": {
+              "c": 0.8
+            }
+          },
+          {
+            "at": 0.4,
+            "path": "bcd",
+            "hold": {
+              "c": 0.8
+            },
+            "bad": true
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "ac",
+          "bc",
+          "cd",
+          "ce"
+        ],
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "acd",
+            "hold": {
+              "c": 0.8
+            }
+          },
+          {
+            "at": 0.4,
+            "path": "bce",
+            "bad": true
+          }
+        ],
+        "star": {
+          "id": "e",
+          "x": 306,
+          "y": 372,
+          "name": "Sold out"
+        }
+      },
+      "idea": "Check and take in one move",
+      "why": "Between looking and acting there’s a gap. With one visitor you never notice it. With two, both see the last ticket. The cure isn’t speed, it’s one step that only one of them can win.",
+      "tool": "Let the database decide, in a Postgres node: UPDATE tickets SET sold = true WHERE id = 7 AND sold = false RETURNING id. No row back means someone else won.",
+      "trap": "A Google Sheet can’t do this, because reading and writing are always two moves there. Run those one at a time, or use a real database for anything limited.",
+      "skip": "When selling one too many costs less than preventing it. Airlines overbook on purpose.",
+      "source": "Standard database behaviour. The bug is called a race condition."
+    },
+    {
+      "id": "replay",
+      "sky": "desert",
+      "name": "Replaying the past",
+      "title": "You fixed the bug. Last month is still wrong.",
+      "body": "Prices were rounded badly for 30 days.",
+      "seen": "New orders are right. The old ones stay wrong, because nobody kept what came in. Which star do you fix?",
+      "done": "The raw orders are safe. Run them through again and last month is right.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 72,
+          "y": 346,
+          "name": "Order arrives"
+        },
+        {
+          "id": "b",
+          "x": 192,
+          "y": 206,
+          "name": "Round price"
+        },
+        {
+          "id": "c",
+          "x": 318,
+          "y": 320,
+          "name": "Reports"
+        }
+      ],
+      "links": [
+        "ab",
+        "bc"
+      ],
+      "fix": "a",
+      "wrong": {
+        "b": "You’ve already fixed this one. It only helps orders from now on.",
+        "c": "You could correct 900 rows by hand, and do it again after the next bug."
+      },
+      "broken": {
+        "sick": "c",
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "abc",
+            "bad": true
+          },
+          {
+            "at": 1.2,
+            "path": "abc",
+            "bad": true
+          },
+          {
+            "at": 2.4,
+            "path": "abc"
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "ab",
+          "bc",
+          "ad",
+          "db"
+        ],
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "ad"
+          },
+          {
+            "at": 0.4,
+            "path": "abc"
+          },
+          {
+            "at": 1.8,
+            "path": "dbc"
+          },
+          {
+            "at": 2.5,
+            "path": "dbc"
+          },
+          {
+            "at": 3.2,
+            "path": "dbc"
+          }
+        ],
+        "star": {
+          "id": "d",
+          "x": 86,
+          "y": 190,
+          "name": "Keep the raw"
+        }
+      },
+      "idea": "Keep what came in, untouched",
+      "why": "If you store only the result, a bug eats the original. Store the raw message first, and every report becomes something you can throw away and rebuild.",
+      "tool": "Right after the trigger, save the whole message as JSON in a Supabase table, with its ID and the time. Build your reports from that table.",
+      "trap": "Replaying can also resend emails and charges. Keep working things out separate from telling people, and switch the second part off when you replay.",
+      "skip": "When the source app will give you old data any time. And don’t hoard personal data you have no reason to keep.",
+      "source": "Common in data engineering. The full version is called event sourcing."
+    },
+    {
+      "id": "cost",
+      "sky": "desert",
+      "name": "Cost per run",
+      "title": "The AI bill tripled. The orders didn’t.",
+      "body": "Every new email goes to your best model.",
+      "seen": "Nine in ten were newsletters, and each cost as much as a real one. Which star do you fix?",
+      "done": "Free rules catch the noise. The big model sees only what’s left.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 72,
+          "y": 240,
+          "name": "New email"
+        },
+        {
+          "id": "b",
+          "x": 206,
+          "y": 336,
+          "name": "Big AI model"
+        },
+        {
+          "id": "c",
+          "x": 318,
+          "y": 216,
+          "name": "File it"
+        }
+      ],
+      "links": [
+        "ab",
+        "bc"
+      ],
+      "fix": "b",
+      "wrong": {
+        "a": "You can’t control who writes to you.",
+        "c": "Filing costs almost nothing."
+      },
+      "broken": {
+        "sick": "b",
+        "packets": [
+          {
+            "at": 0.1,
+            "path": "abc",
+            "bad": true
+          },
+          {
+            "at": 0.8,
+            "path": "abc",
+            "bad": true
+          },
+          {
+            "at": 1.5,
+            "path": "abc"
+          },
+          {
+            "at": 2.2,
+            "path": "abc",
+            "bad": true
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "ad",
+          "db",
+          "bc",
+          "dc"
+        ],
+        "packets": [
+          {
+            "at": 0.1,
+            "path": "adc"
+          },
+          {
+            "at": 0.8,
+            "path": "adc"
+          },
+          {
+            "at": 1.5,
+            "path": "adbc"
+          },
+          {
+            "at": 2.6,
+            "path": "adc"
+          }
+        ],
+        "star": {
+          "id": "d",
+          "x": 188,
+          "y": 176,
+          "name": "Free rules"
+        }
+      },
+      "idea": "Cheapest check first",
+      "why": "Free rules first, then a small model, then the expensive one. Each layer passes on only what it can’t settle. Cost per run is something you design, like speed.",
+      "tool": "Start with a Filter node on the sender and subject. Give what’s left to a small model in a Text Classifier node, and only the hard ones to the big model.",
+      "trap": "Count the cost of being wrong too. A filter that throws away one real client a month can cost more than the whole bill. Keep what it rejects for a week, and look.",
+      "skip": "When the whole bill is worth less than an hour of your time.",
+      "source": "Common practice. Engineers call it a cascade."
+    },
+    {
+      "id": "change",
+      "sky": "desert",
+      "name": "Changing it while live",
+      "title": "You renamed one column. 14 orders failed.",
+      "body": "It was a small tidy-up, at noon.",
+      "seen": "Invoices and the report were still asking for the old name. Which star do you fix?",
+      "done": "Both names live side by side until everyone has moved over.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 70,
+          "y": 232,
+          "name": "Orders"
+        },
+        {
+          "id": "b",
+          "x": 186,
+          "y": 300,
+          "name": "The table"
+        },
+        {
+          "id": "c",
+          "x": 316,
+          "y": 206,
+          "name": "Invoices"
+        },
+        {
+          "id": "d",
+          "x": 304,
+          "y": 384,
+          "name": "Report"
+        }
+      ],
+      "links": [
+        "ab",
+        "bc",
+        "bd"
+      ],
+      "fix": "b",
+      "wrong": {
+        "a": "Orders kept coming, exactly as they should.",
+        "c": "You’d fix this one, then the report, then whatever you forgot.",
+        "d": "You’d fix this one, then invoices, then whatever you forgot."
+      },
+      "broken": {
+        "sick": "b",
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "ab"
+          },
+          {
+            "at": 1.1,
+            "path": "bc",
+            "bad": true
+          },
+          {
+            "at": 1.4,
+            "path": "bd",
+            "bad": true
+          },
+          {
+            "at": 2.4,
+            "path": "bc",
+            "bad": true
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "ab",
+          "bc",
+          "bd"
+        ],
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "ab"
+          },
+          {
+            "at": 1.1,
+            "path": "bc"
+          },
+          {
+            "at": 1.4,
+            "path": "bd"
+          },
+          {
+            "at": 2.6,
+            "path": "abc"
+          },
+          {
+            "at": 2.9,
+            "path": "abd"
+          }
+        ]
+      },
+      "idea": "Add first, remove last",
+      "why": "You can’t change every reader in the same second. So add the new thing next to the old, move the readers one at a time, and only then take the old one away.",
+      "tool": "Add the new column and fill both for a while. Switch each workflow over, then drop the old one. Edits in n8n don’t go live until you publish, so test first.",
+      "trap": "“Nobody uses it” is a guess. Before you remove it, stop filling it for a week and see who complains, while it’s still easy to undo.",
+      "skip": "When you can prove nothing else reads it.",
+      "source": "Known as expand and contract, or parallel change."
+    },
+    {
+      "id": "never",
+      "sky": "desert",
+      "name": "When not to automate",
+      "title": "40 hours to automate a 5-minute job",
+      "body": "It comes up twice a month, and the steps keep changing.",
+      "seen": "Nothing broke. It’ll pay you back in 20 years. Which star do you fix?",
+      "done": "A checklist. Five minutes, twice a month, and nothing to maintain.",
+      "stars": [
+        {
+          "id": "a",
+          "x": 74,
+          "y": 210,
+          "name": "Twice a month"
+        },
+        {
+          "id": "b",
+          "x": 196,
+          "y": 320,
+          "name": "12 smart steps"
+        },
+        {
+          "id": "c",
+          "x": 318,
+          "y": 210,
+          "name": "Job done"
+        }
+      ],
+      "links": [
+        "ab",
+        "bc"
+      ],
+      "fix": "a",
+      "wrong": {
+        "b": "You could trim it to 6 steps. It would still save ten minutes a month.",
+        "c": "The result is right. It was right by hand too."
+      },
+      "broken": {
+        "sick": "b",
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "abc",
+            "hold": {
+              "b": 2.4
+            }
+          }
+        ]
+      },
+      "fixed": {
+        "links": [
+          "ad"
+        ],
+        "packets": [
+          {
+            "at": 0.2,
+            "path": "ad"
+          }
+        ],
+        "star": {
+          "id": "d",
+          "x": 88,
+          "y": 376,
+          "name": "A checklist"
+        }
+      },
+      "idea": "Sometimes the best workflow is none",
+      "why": "Compare the hours to build it and look after it with the hours it saves. Changing rules and judgement calls are expensive to automate. Boring, frequent and stable is where it pays.",
+      "tool": "Before you open n8n, write down times per month × minutes each. Then do it by hand five times with a checklist. If the checklist never changes, automate it.",
+      "trap": "Time isn’t the only reason. A rare job where one slip loses a client, or one you always forget, can be worth automating at a loss.",
+      "skip": "When you’re building it to learn. Then the hours are the point.",
+      "source": "The sum: 40 hours is 2,400 minutes, and it saves 10 a month. That’s 240 months."
+    }
+  ],
+  "test": [
+    {
+      "sky": "city",
+      "question": "An API sends exactly 100 of the shop’s 340 customers. Why?",
+      "options": [
+        "The API key has expired",
+        "There are more pages to ask for",
+        "The other 240 are private"
+      ],
+      "answer": 1
+    },
+    {
+      "sky": "city",
+      "question": "A step fails with “401”. What do you check first?",
+      "options": [
+        "The key",
+        "The address",
+        "Whether their server is down"
+      ],
+      "answer": 0
+    },
+    {
+      "sky": "town",
+      "question": "One email in a list of 500 is broken. What should happen?",
+      "options": [
+        "Everything waits until it’s fixed",
+        "The whole list runs again",
+        "The rest go out, and it’s set aside"
+      ],
+      "answer": 2
+    },
+    {
+      "sky": "town",
+      "question": "The API answers “429”. What does it want?",
+      "options": [
+        "A new key",
+        "You to slow down",
+        "A shorter message"
+      ],
+      "answer": 1
+    },
+    {
+      "sky": "village",
+      "question": "A payment request timed out. Did the customer pay?",
+      "options": [
+        "No, a timeout means it failed",
+        "Yes, because it was sent",
+        "You can’t know, so check first"
+      ],
+      "answer": 2
+    },
+    {
+      "sky": "village",
+      "question": "The same order arrives twice. What stops a second invoice?",
+      "options": [
+        "Remembering the order’s ID",
+        "A faster workflow",
+        "Turning retries off"
+      ],
+      "answer": 0
+    }
+  ]
+}
